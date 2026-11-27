@@ -1,6 +1,6 @@
 // Turkey Run — entrypoint. Stages game/ and screenshots/ into the output
 // directory, then writes the dossier the gate compares byte for byte.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-game.ts";
@@ -23,9 +23,12 @@ function resolveOutputDir(): string {
 }
 
 function stageEntry(root: string, out: string): void {
-  rmSync(out, { recursive: true, force: true });
+  // Never remove the output directory itself: in the grader /output is a
+  // mounted volume, and removing a mount point fails with EBUSY (exit 1).
+  // The kit starter only creates it and copies into it — do the same.
   mkdirSync(out, { recursive: true });
   cpSync(join(root, "game"), join(out, "game"), { recursive: true });
+  mkdirSync(join(out, "screenshots"), { recursive: true });
   cpSync(join(root, "screenshots"), join(out, "screenshots"), { recursive: true });
 }
 
